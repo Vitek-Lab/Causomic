@@ -63,6 +63,25 @@ def test_convert_to_y0_graph_ignores_stale_index():
     assert {(str(u), str(v)) for u, v in g.directed.edges} == {("X", "Y"), ("Y", "Z")}
 
 
+def test_find_failed_tests_flags_violated_independence():
+    # The graph says X -> M -> Y, but the data also has a direct X -> Y effect,
+    # so the implied X _||_ Y | M must be rejected.
+    rng = np.random.default_rng(4)
+    n = 1000
+    x = rng.normal(size=n)
+    m = x + rng.normal(scale=0.5, size=n)
+    y = m + 2.0 * x + rng.normal(scale=0.5, size=n)
+    data = pd.DataFrame({"X": x, "M": m, "Y": y})
+    graph = repair.convert_to_y0_graph(_posterior_dag([("X", "M"), ("M", "Y")]))
+
+    failed, imputed = repair.find_failed_tests(graph, data)
+
+    assert len(failed) == 1
+    assert {failed.loc[0, "left"], failed.loc[0, "right"]} == {"X", "Y"}
+    assert failed.loc[0, "given"] == "M"
+    assert imputed.shape == data.shape
+
+
 def test_process_failed_test_finds_confounder_and_repairs():
     # Z is a genuine common cause of both S and T; given Z they are
     # conditionally independent, so the failed test should be repaired by

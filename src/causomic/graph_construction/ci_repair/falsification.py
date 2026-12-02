@@ -14,9 +14,15 @@ runs the tests and returns the violations.
 
 import networkx as nx
 import pandas as pd
+from pgmpy.estimators import CITests
 from sklearn.impute import KNNImputer
-from y0.algorithm.falsification import get_graph_falsifications
-from y0.graph import NxMixedGraph
+
+for _name in ("cressie_read", "freeman_tuckey", "neyman"):
+    if not hasattr(CITests, _name):
+        setattr(CITests, _name, CITests.power_divergence)
+
+from y0.algorithm.falsification import get_graph_falsifications  # noqa: E402
+from y0.graph import NxMixedGraph  # noqa: E402
 
 
 def convert_to_y0_graph(posterior_dag):

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `repair_confounding` and `find_failed_tests` no longer crash with
+  `AttributeError: module 'pgmpy.estimators.CITests' has no attribute
+  'cressie_read'`. y0 0.2.11 still references three CI tests that pgmpy 1.0
+  removed (`cressie_read`, `freeman_tuckey`, `neyman`); these names are now
+  aliased to `power_divergence` when missing. Causomic only uses the Pearson
+  test, so results are unchanged.
 - `LVM.fit` no longer leaks variational parameters between fits through Pyro's
   process-global parameter store. Each Pyro fit now gets its own parameter
   namespace (exposed as `LVM.guide_param_prefix`). Previously a second fit in the
